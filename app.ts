@@ -14,7 +14,7 @@ import post from "./endpoints/messages/post.ts"
 import getMessages from "./endpoints/messages/get.ts"
 import getAllItems from "./endpoints/items/getAll.ts"
 import getItemById from "./endpoints/items/getById.ts"
-import search from "./endpoints/search.ts"
+import search from "./endpoints/search/getByTerm.ts"
 
 const app = new Hono<AppEnv>()
 

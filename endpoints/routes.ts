@@ -5,8 +5,8 @@ export default {
   GET_IDENTITIES_BY_NAME: "/identities/name/:name",
   GET_ITEMS: "/items",
   GET_ITEMS_BY_ID: "/items/id/:id",
+  GET_MESSAGES: "/messages/:id",
   GET_SEARCH: "/search/:term",
   GET_ME: "/me",
-  POST: "/",
-  GET_MESSAGES: "/messages/:id"
+  POST: "/"
 } as const

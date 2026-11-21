@@ -1,7 +1,7 @@
 import type { Context } from "hono"
-import type { AppEnv } from "../lib/env.ts"
-import { withMessages } from "../lib/withMessages.ts"
-import routes from "./routes.ts"
+import type { AppEnv } from "../../lib/env.ts"
+import { withMessages } from "../../lib/withMessages.ts"
+import routes from "../routes.ts"
 
 const MAX_SEARCH_TERM_LENGTH = 256
 
