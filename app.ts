@@ -12,6 +12,7 @@ import getBySubKey from "./endpoints/identitites/getBySubKey.ts"
 import getMe from "./endpoints/me/get.ts"
 import post from "./endpoints/messages/post.ts"
 import getMessages from "./endpoints/messages/get.ts"
+import getEntityMessages from "./endpoints/entities/getMessages.ts"
 import getAllItems from "./endpoints/items/getAll.ts"
 import getItemById from "./endpoints/items/getById.ts"
 import search from "./endpoints/search/getByTerm.ts"
@@ -52,6 +53,9 @@ app.get(routes.GET_ME, getMe)
 
 // GET /messages/{id}
 app.get(routes.GET_MESSAGES, getMessages)
+
+// GET /entity/{id}/messages
+app.get(routes.GET_ENTITY_MESSAGES, getEntityMessages)
 
 // POST /
 app.post(routes.POST, post)
