@@ -187,6 +187,22 @@ test("POST / single operation", async () => {
   assert.equal(((await identityResponse.json()) as { id: string }).id, body[0].id)
 })
 
+test("POST / returns 400 for malformed operation data", async () => {
+  const kv = createMemoryKv()
+  const keyPair = keyPairFromPrivateKey(cryptoName, privateKey)
+  const message = await signMessage({ raw: "" }, keyPair)
+
+  const response = await request(kv, "/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(message)
+  })
+
+  assert.equal(response.status, 400)
+  const body = (await response.json()) as { error: string }
+  assert.match(body.error, /Invalid Operation/)
+})
+
 test("POST / two operations", async () => {
   const kv = createMemoryKv()
 

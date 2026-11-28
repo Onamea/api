@@ -20,7 +20,13 @@ export default async (ctx: Context<AppEnv, typeof routes.POST>) => {
 
   if (areIncomingMessages(arr)) {
     const incomingMessages = cleanIncomingMessages(arr)
-    const validatedMessages = await validateMessages(incomingMessages)
+    let validatedMessages: Awaited<ReturnType<typeof validateMessages>>
+    try {
+      validatedMessages = await validateMessages(incomingMessages)
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error)
+      return ctx.json({ error: `Invalid Messages: ${errorMessage}` }, 400)
+    }
     const invalidMessages = validatedMessages.filter(({ isValid }) => isValid === false)
 
     if (invalidMessages.length > 0) {
