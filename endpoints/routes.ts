@@ -1,4 +1,6 @@
 export default {
+  GET_ENTITIES: "/entities",
+  GET_ENTITY_BY_ID: "/entities/id/:id",
   GET_ENTITY_MESSAGES: "/entities/id/:id/messages",
   GET_IDENTITIES: "/identities",
   GET_IDENTITY_BY_ID: "/identities/id/:id",

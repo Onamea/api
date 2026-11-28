@@ -105,6 +105,8 @@ export const createWorkersKv = (kv: WorkersKVNamespace) => {
     listEntityProjections: async (): Promise<EntityProjection[]> =>
       await listValues<EntityProjection>(kv, ENTITY_PROJECTION_PREFIX),
 
+    getEntityById: async (id: Id): Promise<Identity | Item | undefined> => (await readProjection(id))?.entity,
+
     listIdentities: async (): Promise<Identity[]> => {
       const ids = await listValues<NameKey>(kv, identityIndexPrefix())
       return await getProjectionByIdentityIds(ids)

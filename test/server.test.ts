@@ -246,15 +246,38 @@ test("POST / two CREATE operations", async () => {
   assert.equal(body[0].id, "Vani@46G1SR1HS4BH2QQXETN6H3T3R2UFD2AWUQEYVXPYTWEYYJN02")
   assert.equal(body[1].id, "Item-1")
 
+  const entitiesResponse = await request(kv, "/entities")
+  assert.equal(entitiesResponse.status, 200)
+  const entities = (await entitiesResponse.json()) as { id: string; messages: unknown[] }[]
+  assert.deepEqual(
+    entities.map(({ id }) => id).sort(),
+    ["Item-1", "Vani@46G1SR1HS4BH2QQXETN6H3T3R2UFD2AWUQEYVXPYTWEYYJN02"].sort()
+  )
+  assert.ok(entities.every(({ messages }) => messages.length === 1))
+
   const itemResponse = await request(kv, "/items/id/Item-1")
   assert.equal(itemResponse.status, 200)
   const item = (await itemResponse.json()) as { id: string; messages: unknown[] }
   assert.equal(item.id, "Item-1")
   assert.equal(item.messages.length, 1)
 
+  const entityResponse = await request(kv, "/entities/id/Item-1")
+  assert.equal(entityResponse.status, 200)
+  assert.deepEqual(await entityResponse.json(), item)
+
   const messagesResponse = await request(kv, "/entities/id/Item-1/messages")
   assert.equal(messagesResponse.status, 200)
   assert.deepEqual(await messagesResponse.json(), item.messages)
+})
+
+test("GET /entities/id/:id validates IDs and returns 404 for missing entities", async () => {
+  const kv = createMemoryKv()
+
+  const invalidResponse = await request(kv, "/entities/id/%20")
+  assert.equal(invalidResponse.status, 400)
+
+  const missingResponse = await request(kv, "/entities/id/Item-missing")
+  assert.equal(missingResponse.status, 404)
 })
 
 test("GET /entities/id/:id/messages validates IDs and returns 404 for missing entities", async () => {
@@ -522,6 +545,10 @@ test("GET /identities/subkey/:id returns identities that grant the subkey", asyn
   assert.equal(body[0]!.subKeys[0]!.id, subKeyId)
   assert.equal(body[0]!.messages.length, 2)
   assert.equal((await kv.list({ prefix: "identity-subkey-index/", limit: 1000 })).keys.length, 1)
+
+  const entityResponse = await request(kv, `/entities/id/${encodeURIComponent(identityId)}`)
+  assert.equal(entityResponse.status, 200)
+  assert.deepEqual(await entityResponse.json(), body[0])
 
   const revokeOperation = await createRevokeOperation(identityId, grantOperation.hash)
   const revokeMessage = await signMessage({ raw: toRawOperation(revokeOperation) }, keyPair)

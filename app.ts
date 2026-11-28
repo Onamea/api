@@ -12,6 +12,8 @@ import getBySubKey from "./endpoints/identitites/getBySubKey.ts"
 import getMe from "./endpoints/me/get.ts"
 import post from "./endpoints/messages/post.ts"
 import getMessages from "./endpoints/messages/get.ts"
+import getAllEntities from "./endpoints/entities/getAll.ts"
+import getEntityById from "./endpoints/entities/getById.ts"
 import getEntityMessages from "./endpoints/entities/getMessages.ts"
 import getAllItems from "./endpoints/items/getAll.ts"
 import getItemById from "./endpoints/items/getById.ts"
@@ -26,6 +28,12 @@ app.use("*", async (ctx, next) => {
   await next()
 })
 app.onError(errorHandling)
+
+// GET /entities
+app.get(routes.GET_ENTITIES, getAllEntities)
+
+// GET /entities/id/{id}
+app.get(routes.GET_ENTITY_BY_ID, getEntityById)
 
 // GET /identities
 app.get(routes.GET_IDENTITIES, getAll)
