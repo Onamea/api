@@ -18,8 +18,8 @@ export default async (ctx: Context<AppEnv, typeof routes.GET_ENTITY_MESSAGES>) =
   }
   const signerNameKeys = signedBy.filter(isNameKey)
 
-  const excludeIds = ctx.req.queries("exclude-id") ?? []
-  const invalidMessageId = excludeIds.find(messageId => isHash(messageId) === false)
+  const excludeMessageIds = ctx.req.queries("exclude-message-id") ?? []
+  const invalidMessageId = excludeMessageIds.find(messageId => isHash(messageId) === false)
   if (invalidMessageId !== undefined) {
     return ctx.json({ error: `Invalid Excluded Message Id: ${invalidMessageId}` }, 400)
   }
@@ -30,12 +30,12 @@ export default async (ctx: Context<AppEnv, typeof routes.GET_ENTITY_MESSAGES>) =
   }
 
   const messages = await ctx.get("operationStore").getMessages(id)
-  if (signerNameKeys.length === 0 && excludeIds.length === 0) {
+  if (signerNameKeys.length === 0 && excludeMessageIds.length === 0) {
     return ctx.json(messages)
   }
 
   const publicKeys = new Set(signerNameKeys.map(nameKey => nameKeyToPublicKey(nameKey)[2]))
-  const excludedMessageIds = new Set(excludeIds)
+  const excludedMessageIds = new Set(excludeMessageIds)
   const filteredMessages = []
   for (const message of messages) {
     if (publicKeys.size > 0 && publicKeys.has(message.publicKey) === false) continue

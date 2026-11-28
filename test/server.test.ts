@@ -292,7 +292,7 @@ test("GET /entities/id/:id/messages validates IDs and returns 404 for missing en
   const invalidSignerResponse = await request(kv, "/entities/id/Item-missing/messages?signed-by=invalid")
   assert.equal(invalidSignerResponse.status, 400)
 
-  const invalidExcludedIdResponse = await request(kv, "/entities/id/Item-missing/messages?exclude-id=invalid")
+  const invalidExcludedIdResponse = await request(kv, "/entities/id/Item-missing/messages?exclude-message-id=invalid")
   assert.equal(invalidExcludedIdResponse.status, 400)
 })
 
@@ -440,12 +440,22 @@ test("POST / preserves distinct messages for the same operation", async () => {
   const excludedMessageId = await getMessageId(messages[0]!)
   const filteredOwnerMessagesResponse = await request(
     kv,
-    `/entities/id/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&exclude-id=${excludedMessageId}`
+    `/entities/id/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&exclude-message-id=${excludedMessageId}`
   )
   assert.equal(filteredOwnerMessagesResponse.status, 200)
   const filteredOwnerMessages = (await filteredOwnerMessagesResponse.json()) as { publicKey: string }[]
   assert.equal(filteredOwnerMessages.length, 1)
   assert.equal(filteredOwnerMessages[0]!.publicKey, createMessage.publicKey)
+
+  const otherExcludedMessageId = await getMessageId(messages[1]!)
+  const multipleExclusionsResponse = await request(
+    kv,
+    `/entities/id/Item-multisigned/messages?exclude-message-id=${excludedMessageId}&exclude-message-id=${otherExcludedMessageId}`
+  )
+  assert.equal(multipleExclusionsResponse.status, 200)
+  const remainingMessages = (await multipleExclusionsResponse.json()) as Message[]
+  assert.equal(remainingMessages.length, 1)
+  assert.equal(await getMessageId(remainingMessages[0]!), await getMessageId(createMessage))
 
   const multipleSignersResponse = await request(
     kv,
