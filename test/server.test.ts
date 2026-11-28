@@ -142,7 +142,7 @@ test("GET /me includes its messages", async () => {
   assert.equal(body.messages.length, 1)
 })
 
-test("GET /messages/:id returns a message by hash", async () => {
+test("GET /messages/id/:messageId returns a message by hash", async () => {
   const kv = createMemoryKv()
   const message = meMessage[0]! as Message
   const postResponse = await request(kv, "/", {
@@ -153,11 +153,11 @@ test("GET /messages/:id returns a message by hash", async () => {
   assert.equal(postResponse.status, 200)
 
   const messageId = await getMessageId(message)
-  const response = await request(kv, `/messages/${messageId}`)
+  const response = await request(kv, `/messages/id/${messageId}`)
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), message)
 
-  const missingResponse = await request(kv, `/messages/${"0".repeat(64)}`)
+  const missingResponse = await request(kv, `/messages/id/${"0".repeat(64)}`)
   assert.equal(missingResponse.status, 404)
 })
 
@@ -252,24 +252,24 @@ test("POST / two CREATE operations", async () => {
   assert.equal(item.id, "Item-1")
   assert.equal(item.messages.length, 1)
 
-  const messagesResponse = await request(kv, "/entity/Item-1/messages")
+  const messagesResponse = await request(kv, "/entities/id/Item-1/messages")
   assert.equal(messagesResponse.status, 200)
   assert.deepEqual(await messagesResponse.json(), item.messages)
 })
 
-test("GET /entity/:id/messages validates IDs and returns 404 for missing entities", async () => {
+test("GET /entities/id/:id/messages validates IDs and returns 404 for missing entities", async () => {
   const kv = createMemoryKv()
 
-  const invalidResponse = await request(kv, "/entity/%20/messages")
+  const invalidResponse = await request(kv, "/entities/id/%20/messages")
   assert.equal(invalidResponse.status, 400)
 
-  const missingResponse = await request(kv, "/entity/Item-missing/messages")
+  const missingResponse = await request(kv, "/entities/id/Item-missing/messages")
   assert.equal(missingResponse.status, 404)
 
-  const invalidSignerResponse = await request(kv, "/entity/Item-missing/messages?signed-by=invalid")
+  const invalidSignerResponse = await request(kv, "/entities/id/Item-missing/messages?signed-by=invalid")
   assert.equal(invalidSignerResponse.status, 400)
 
-  const invalidExcludedIdResponse = await request(kv, "/entity/Item-missing/messages?exclude-id=invalid")
+  const invalidExcludedIdResponse = await request(kv, "/entities/id/Item-missing/messages?exclude-id=invalid")
   assert.equal(invalidExcludedIdResponse.status, 400)
 })
 
@@ -407,7 +407,7 @@ test("POST / preserves distinct messages for the same operation", async () => {
   const otherNameKey = publicKeyToNameKey("F6Y6", cryptoName, otherKeyPair.publicKey)
   const ownerMessagesResponse = await request(
     kv,
-    `/entity/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}`
+    `/entities/id/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}`
   )
   assert.equal(ownerMessagesResponse.status, 200)
   const ownerMessages = (await ownerMessagesResponse.json()) as { publicKey: string }[]
@@ -417,7 +417,7 @@ test("POST / preserves distinct messages for the same operation", async () => {
   const excludedMessageId = await getMessageId(messages[0]!)
   const filteredOwnerMessagesResponse = await request(
     kv,
-    `/entity/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&exclude-id=${excludedMessageId}`
+    `/entities/id/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&exclude-id=${excludedMessageId}`
   )
   assert.equal(filteredOwnerMessagesResponse.status, 200)
   const filteredOwnerMessages = (await filteredOwnerMessagesResponse.json()) as { publicKey: string }[]
@@ -426,7 +426,7 @@ test("POST / preserves distinct messages for the same operation", async () => {
 
   const multipleSignersResponse = await request(
     kv,
-    `/entity/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&signed-by=${encodeURIComponent(otherNameKey)}`
+    `/entities/id/Item-multisigned/messages?signed-by=${encodeURIComponent(ownerNameKey)}&signed-by=${encodeURIComponent(otherNameKey)}`
   )
   assert.equal(multipleSignersResponse.status, 200)
   assert.equal(((await multipleSignersResponse.json()) as unknown[]).length, 3)

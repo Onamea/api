@@ -3,8 +3,8 @@ import type { Context } from "hono"
 import type { AppEnv } from "../../lib/env.ts"
 import routes from "../routes.ts"
 
-export default async (ctx: Context<AppEnv, typeof routes.GET_MESSAGES>) => {
-  const messageId = ctx.req.param("id")
+export default async (ctx: Context<AppEnv, typeof routes.GET_MESSAGE_BY_ID>) => {
+  const messageId = ctx.req.param("messageId")
 
   if (isHash(messageId) === false) {
     return ctx.json({ error: `Invalid Message Id: ${messageId}` }, 400)

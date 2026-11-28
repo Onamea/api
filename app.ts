@@ -31,7 +31,7 @@ app.onError(errorHandling)
 app.get(routes.GET_IDENTITIES, getAll)
 
 // GET /identities/id/{id}
-app.get(routes.GET_IDENTITIES_BY_ID, getById)
+app.get(routes.GET_IDENTITY_BY_ID, getById)
 
 // GET /identities/subkey/{id}
 app.get(routes.GET_IDENTITIES_BY_SUBKEY, getBySubKey)
@@ -43,7 +43,7 @@ app.get(routes.GET_IDENTITIES_BY_NAME, getByName)
 app.get(routes.GET_ITEMS, getAllItems)
 
 // GET /items/id/{id}
-app.get(routes.GET_ITEMS_BY_ID, getItemById)
+app.get(routes.GET_ITEM_BY_ID, getItemById)
 
 // GET /search/{term}
 app.get(routes.GET_SEARCH, search)
@@ -51,10 +51,10 @@ app.get(routes.GET_SEARCH, search)
 // GET /me
 app.get(routes.GET_ME, getMe)
 
-// GET /messages/{id}
-app.get(routes.GET_MESSAGES, getMessages)
+// GET /messages/id/{messageId}
+app.get(routes.GET_MESSAGE_BY_ID, getMessages)
 
-// GET /entity/{id}/messages
+// GET /entities/id/{id}/messages
 app.get(routes.GET_ENTITY_MESSAGES, getEntityMessages)
 
 // POST /

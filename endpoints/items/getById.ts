@@ -4,7 +4,7 @@ import type { AppEnv } from "../../lib/env.ts"
 import { withMessage } from "../../lib/withMessages.ts"
 import routes from "../routes.ts"
 
-export default async (ctx: Context<AppEnv, typeof routes.GET_ITEMS_BY_ID>) => {
+export default async (ctx: Context<AppEnv, typeof routes.GET_ITEM_BY_ID>) => {
   const id = ctx.req.param("id")
 
   if (isId(id) === false) {
